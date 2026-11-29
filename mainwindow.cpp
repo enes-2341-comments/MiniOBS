@@ -82,11 +82,8 @@ QString sourceTypeIconTag(SourceType t) {
     return "[KAYNAK]";
 }
 
-} // namespace
+} 
 
-// ============================================================================
-// CanvasWidget UYGULAMASI
-// ============================================================================
 
 CanvasWidget::CanvasWidget(bool interactive, QWidget *parent)
     : QWidget(parent), m_interactive(interactive) {
@@ -161,7 +158,7 @@ QImage CanvasWidget::renderSceneToImage(const Scene &scene,
     p.setRenderHint(QPainter::SmoothPixmapTransform, true);
     p.setRenderHint(QPainter::TextAntialiasing, true);
 
-    // OBS kuralı: sources[0] en üsttedir, bu yüzden sondan başa çiziyoruz
+
     for (int i = scene.sources.size() - 1; i >= 0; --i) {
         const SourceItem &src = scene.sources[i];
         if (!src.visible) continue;
@@ -217,10 +214,8 @@ QImage CanvasWidget::renderSceneToImage(const Scene &scene,
                 p.drawRoundedRect(src.rect, 12, 12);
             }
             p.setFont(src.font);
-            // Hafif gölge
             p.setPen(QColor(0, 0, 0, 180));
             p.drawText(src.rect.translated(3, 3), Qt::AlignCenter | Qt::TextWordWrap, src.textContent);
-            // Asıl metin
             p.setPen(src.color);
             p.drawText(src.rect, Qt::AlignCenter | Qt::TextWordWrap, src.textContent);
             break;
@@ -239,7 +234,6 @@ QImage CanvasWidget::renderSceneToImage(const Scene &scene,
             break;
         }
         case SourceType::TestCamera: {
-            // SMPTE benzeri yayın kamera test sinyali + çerçeve
             const QVector<QColor> bars = {
                 QColor(192, 192, 192), QColor(192, 192, 0), QColor(0, 192, 192),
                 QColor(0, 192, 0), QColor(192, 0, 192), QColor(192, 0, 0), QColor(0, 0, 192)
@@ -262,7 +256,7 @@ QImage CanvasWidget::renderSceneToImage(const Scene &scene,
         }
         }
 
-        // Hızlı parlaklık filtresi
+      
         if (!qFuzzyIsNull(src.brightness)) {
             int alpha = qBound(0, static_cast<int>(qAbs(src.brightness) * 180), 200);
             QColor overlay = (src.brightness > 0.0) ? QColor(255, 255, 255, alpha)
@@ -337,7 +331,7 @@ CanvasWidget::HandlePos CanvasWidget::hitTestHandle(const QPoint &widgetPt,
 
 int CanvasWidget::hitTestSource(const QPointF &canvasPt) const {
     if (!m_scene) return -1;
-    // En üstteki görünür katmandan aşağıya doğru kontrol et
+    
     for (int i = 0; i < m_scene->sources.size(); ++i) {
         const auto &src = m_scene->sources[i];
         if (src.visible && src.rect.contains(canvasPt)) {
@@ -352,12 +346,12 @@ void CanvasWidget::paintEvent(QPaintEvent *) {
     p.setRenderHint(QPainter::Antialiasing, true);
     p.setRenderHint(QPainter::SmoothPixmapTransform, true);
 
-    // Arka plan boşluğu (OBS koyu gri çalışma alanı)
+ 
     p.fillRect(rect(), QColor(24, 25, 30));
 
     QRectF vp = viewportRect();
 
-    // Tuval gölgesi ve çerçevesi
+   
     p.fillRect(vp.adjusted(-2, -2, 2, 2), QColor(10, 10, 12));
 
     if (m_scene) {
@@ -391,7 +385,7 @@ void CanvasWidget::paintEvent(QPaintEvent *) {
         p.fillRect(vp, Qt::black);
     }
 
-    // Hizalama Izgarası (Grid) ve Güvenli Yayın Alanı
+    
     if (m_showGrid) {
         p.save();
         p.setClipRect(vp);
@@ -402,14 +396,13 @@ void CanvasWidget::paintEvent(QPaintEvent *) {
             p.drawLine(QPointF(gx, vp.top()), QPointF(gx, vp.bottom()));
             p.drawLine(QPointF(vp.left(), gy), QPointF(vp.right(), gy));
         }
-        // Merkez artısı
         p.setPen(QPen(QColor(60, 150, 255, 90), 1, Qt::DashLine));
         p.drawLine(QPointF(vp.center().x(), vp.top()), QPointF(vp.center().x(), vp.bottom()));
         p.drawLine(QPointF(vp.left(), vp.center().y()), QPointF(vp.right(), vp.center().y()));
         p.restore();
     }
 
-    // Seçili Kaynağın OBS Kırmızı Çerçevesi ve Boyutlandırma Tutamaçları
+  
     if (m_interactive && m_scene && m_selectedIndex >= 0 && m_selectedIndex < m_scene->sources.size()) {
         const SourceItem &sel = m_scene->sources[m_selectedIndex];
         if (sel.visible) {
@@ -434,7 +427,7 @@ void CanvasWidget::paintEvent(QPaintEvent *) {
                 }
             }
 
-            // Üstte küçük kaynak etiketi
+          
             QString tag = sel.name + (sel.locked ? " [KİLİTLİ]" : "");
             QFont tagFont("Segoe UI", 8, QFont::Bold);
             p.setFont(tagFont);
@@ -446,12 +439,12 @@ void CanvasWidget::paintEvent(QPaintEvent *) {
         }
     }
 
-    // Tuval Dış Sınırı
+
     p.setPen(QPen(QColor(65, 70, 85), 1));
     p.setBrush(Qt::NoBrush);
     p.drawRect(vp);
 
-    // Stüdyo Modu Rozeti (ÖNİZLEME / PROGRAM)
+
     if (!m_badgeText.isEmpty()) {
         QFont bf("Segoe UI", 9, QFont::Bold);
         p.setFont(bf);
@@ -471,7 +464,6 @@ void CanvasWidget::mousePressEvent(QMouseEvent *event) {
     QPoint wPt = mouseEventPos(event);
     QPointF cPt = widgetToCanvas(wPt);
 
-    // Önce halihazırda seçili olanın tutamaçlarına mı basıldı?
     if (m_selectedIndex >= 0 && m_selectedIndex < m_scene->sources.size()) {
         const auto &sel = m_scene->sources[m_selectedIndex];
         if (sel.visible && !sel.locked) {
@@ -485,7 +477,6 @@ void CanvasWidget::mousePressEvent(QMouseEvent *event) {
         }
     }
 
-    // Yeni bir kaynak seç
     int hit = hitTestSource(cPt);
     m_selectedIndex = hit;
     emit sourceSelected(hit);
@@ -620,9 +611,6 @@ void CanvasWidget::contextMenuEvent(QContextMenuEvent *event) {
     else if (chosen == delAct)    emit contextActionRequested("delete", m_selectedIndex);
 }
 
-// ============================================================================
-// VuMeterWidget & AudioChannelStrip UYGULAMASI
-// ============================================================================
 
 VuMeterWidget::VuMeterWidget(QWidget *parent) : QWidget(parent) {
     setFixedHeight(26);
@@ -651,24 +639,20 @@ void VuMeterWidget::paintEvent(QPaintEvent *) {
             int gEnd = static_cast<int>(w * 0.66);
             int yEnd = static_cast<int>(w * 0.85);
 
-            // Yeşil bölge (-60..-20 dB)
             int gw = qMin(filledW, gEnd);
             if (gw > 0) p.fillRect(0, y, gw, barH, QColor(46, 204, 113));
 
-            // Sarı bölge (-20..-9 dB)
             if (filledW > gEnd) {
                 int yw = qMin(filledW, yEnd) - gEnd;
                 p.fillRect(gEnd, y, yw, barH, QColor(241, 196, 15));
             }
 
-            // Kırmızı bölge (-9..0 dB)
             if (filledW > yEnd) {
                 int rw = filledW - yEnd;
                 p.fillRect(yEnd, y, rw, barH, QColor(231, 76, 60));
             }
         }
 
-        // Peak-Hold çizgisi
         if (!m_muted && peak > 0.02) {
             int px = qBound(0, static_cast<int>(w * peak), w - 2);
             QColor pc = (peak > 0.85) ? QColor(255, 80, 80)
@@ -681,7 +665,6 @@ void VuMeterWidget::paintEvent(QPaintEvent *) {
     drawBar(1, m_left, m_peakL);
     drawBar(9, m_right, m_peakR);
 
-    // dB cetveli
     p.setPen(QColor(130, 138, 155));
     p.setFont(QFont("Consolas", 7));
     const QVector<QPair<double, QString>> ticks = {
@@ -761,9 +744,6 @@ void AudioChannelStrip::syncControls(const AudioChannel &channel) {
                                  : "");
 }
 
-// ============================================================================
-// SourcePropertiesDialog UYGULAMASI
-// ============================================================================
 
 SourcePropertiesDialog::SourcePropertiesDialog(SourceItem &item, int canvasW, int canvasH, QWidget *parent)
     : QDialog(parent), m_item(item),
@@ -857,7 +837,6 @@ SourcePropertiesDialog::SourcePropertiesDialog(SourceItem &item, int canvasW, in
 
     mainLay->addLayout(form);
 
-    // Dönüştürme & Filtreler Grubu
     auto *transGroup = new QGroupBox("Dönüştürme ve Filtreler", this);
     auto *tForm = new QFormLayout(transGroup);
 
@@ -933,9 +912,6 @@ void SourcePropertiesDialog::applyToItem() {
     }
 }
 
-// ============================================================================
-// SettingsDialog UYGULAMASI
-// ============================================================================
 
 SettingsDialog::SettingsDialog(AppSettings &settings, QWidget *parent)
     : QDialog(parent), m_settings(settings) {
@@ -951,7 +927,6 @@ SettingsDialog::SettingsDialog(AppSettings &settings, QWidget *parent)
 
     m_pages = new QStackedWidget(this);
 
-    // 1. Genel
     auto *genPage = new QWidget(this);
     auto *genForm = new QFormLayout(genPage);
     m_gridCheck = new QCheckBox("Tuvalde hizalama ızgarasını göster", this);
@@ -965,7 +940,6 @@ SettingsDialog::SettingsDialog(AppSettings &settings, QWidget *parent)
     genForm->addRow(m_exitConfirmCheck);
     m_pages->addWidget(genPage);
 
-    // 2. Yayın
     auto *strPage = new QWidget(this);
     auto *strForm = new QFormLayout(strPage);
     m_serviceCombo = new QComboBox(this);
@@ -992,7 +966,6 @@ SettingsDialog::SettingsDialog(AppSettings &settings, QWidget *parent)
     strForm->addRow("Yayın Anahtarı:", keyRow);
     m_pages->addWidget(strPage);
 
-    // 3. Çıkış
     auto *outPage = new QWidget(this);
     auto *outForm = new QFormLayout(outPage);
     auto *pathRow = new QHBoxLayout();
@@ -1023,7 +996,6 @@ SettingsDialog::SettingsDialog(AppSettings &settings, QWidget *parent)
     outForm->addRow("Video Kodlayıcı (FFmpeg):", m_encoderCombo);
     m_pages->addWidget(outPage);
 
-    // 4. Video
     auto *vidPage = new QWidget(this);
     auto *vidForm = new QFormLayout(vidPage);
     m_resCombo = new QComboBox(this);
@@ -1038,7 +1010,6 @@ SettingsDialog::SettingsDialog(AppSettings &settings, QWidget *parent)
     vidForm->addRow("Ortak FPS Değeri:", m_fpsCombo);
     m_pages->addWidget(vidPage);
 
-    // 5. Kısayollar
     auto *hotPage = new QWidget(this);
     auto *hotLay = new QVBoxLayout(hotPage);
     auto *hotInfo = new QLabel(
@@ -1090,10 +1061,6 @@ void SettingsDialog::applyToSettings() {
     m_settings.fps = m_fpsCombo->currentText().toInt();
 }
 
-// ============================================================================
-// MainWindow UYGULAMASI
-// ============================================================================
-
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     setWindowTitle("MiniOBS Studio 1.0 - Saf Qt Mimarisi");
     resize(1380, 860);
@@ -1108,7 +1075,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     setupDocks();
     setupStatusBar();
 
-    // Kayıtlı yapılandırma varsa yükle, yoksa varsayılan profesyonel sahneleri kur
+    
     if (!loadJsonFromFile(defaultConfigPath())) {
         populateDefaultSetup();
     }
@@ -1118,7 +1085,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     rebuildAudioMixer();
     bindCanvasesToScenes();
 
-    // Render ve Durum Zamanlayıcıları
     m_fpsClock.start();
     m_renderTimer = new QTimer(this);
     connect(m_renderTimer, &QTimer::timeout, this, &MainWindow::onFrameTick);
@@ -1314,7 +1280,6 @@ void MainWindow::setupCentralViewports() {
     });
     connect(m_previewCanvas, &CanvasWidget::contextActionRequested, this, &MainWindow::onCanvasContextAction);
 
-    // Stüdyo Modu Orta Geçiş Sütunu
     m_studioCenterPanel = new QWidget(m_viewportSplitter);
     m_studioCenterPanel->setFixedWidth(120);
     auto *midLay = new QVBoxLayout(m_studioCenterPanel);
@@ -1340,7 +1305,6 @@ void MainWindow::setupCentralViewports() {
     midLay->addStretch();
     m_studioCenterPanel->setVisible(false);
 
-    // Program (Canlı Çıkış) Tuvali - sadece Stüdyo Modunda görünür
     m_programCanvas = new CanvasWidget(false, m_viewportSplitter);
     m_programCanvas->setBadge("PROGRAM (CANLI)", QColor(200, 45, 45, 220));
     m_programCanvas->setVisible(false);
@@ -1361,7 +1325,6 @@ void MainWindow::setupDocks() {
         return b;
     };
 
-    // 1. SAHNELER DOCK
     m_scenesDock = new QDockWidget("Sahneler", this);
     m_scenesDock->setObjectName("ScenesDock");
     auto *scWidget = new QWidget(m_scenesDock);
@@ -1388,7 +1351,6 @@ void MainWindow::setupDocks() {
     scLay->addLayout(scBar);
     m_scenesDock->setWidget(scWidget);
 
-    // 2. KAYNAKLAR DOCK
     m_sourcesDock = new QDockWidget("Kaynaklar", this);
     m_sourcesDock->setObjectName("SourcesDock");
     auto *srcWidget = new QWidget(m_sourcesDock);
@@ -1420,7 +1382,6 @@ void MainWindow::setupDocks() {
     srcLay->addLayout(srcBar);
     m_sourcesDock->setWidget(srcWidget);
 
-    // 3. SES KARIŞTIRICISI DOCK
     m_mixerDock = new QDockWidget("Ses Karıştırıcısı", this);
     m_mixerDock->setObjectName("MixerDock");
     auto *mixWrapper = new QWidget(m_mixerDock);
@@ -1441,7 +1402,6 @@ void MainWindow::setupDocks() {
     mixWrapLay->addWidget(addAudioBtn);
     m_mixerDock->setWidget(mixWrapper);
 
-    // 4. SAHNE GEÇİŞLERİ DOCK
     m_transitionsDock = new QDockWidget("Sahne Geçişleri", this);
     m_transitionsDock->setObjectName("TransitionsDock");
     auto *trWidget = new QWidget(m_transitionsDock);
@@ -1467,7 +1427,6 @@ void MainWindow::setupDocks() {
     trLay->addStretch();
     m_transitionsDock->setWidget(trWidget);
 
-    // 5. KONTROLLER DOCK
     m_controlsDock = new QDockWidget("Kontroller", this);
     m_controlsDock->setObjectName("ControlsDock");
     auto *ctWidget = new QWidget(m_controlsDock);
@@ -1503,7 +1462,6 @@ void MainWindow::setupDocks() {
     ctLay->addStretch();
     m_controlsDock->setWidget(ctWidget);
 
-    // 6. CANLI LOG DOCK (Sekmeli veya gizlenebilir)
     m_logDock = new QDockWidget("Sistem Günlüğü (Log)", this);
     m_logDock->setObjectName("LogDock");
     m_logView = new QPlainTextEdit(m_logDock);
@@ -1512,18 +1470,15 @@ void MainWindow::setupDocks() {
     m_logView->setFont(QFont("Consolas", 8));
     m_logDock->setWidget(m_logView);
 
-    // Alt alana OBS tarzı yan yana dizilim
     addDockWidget(Qt::BottomDockWidgetArea, m_scenesDock);
     splitDockWidget(m_scenesDock, m_sourcesDock, Qt::Horizontal);
     splitDockWidget(m_sourcesDock, m_mixerDock, Qt::Horizontal);
     splitDockWidget(m_mixerDock, m_transitionsDock, Qt::Horizontal);
     splitDockWidget(m_transitionsDock, m_controlsDock, Qt::Horizontal);
 
-    // Log panelini sağa koyup başlangıçta gizle (Görünüm menüsünden açılabilir)
     addDockWidget(Qt::RightDockWidgetArea, m_logDock);
     m_logDock->setVisible(false);
 
-    // Görünüm menüsüne tüm dock'ların aç/kapa aksiyonlarını ekle
     auto *viewMenu = menuBar()->findChildren<QMenu*>()[2];
     if (viewMenu) {
         viewMenu->addSeparator();
@@ -1551,7 +1506,6 @@ void MainWindow::setupStatusBar() {
 void MainWindow::populateDefaultSetup() {
     m_scenes.clear();
 
-    // Sahne 1: Ana Masaüstü Yayını
     Scene s1;
     s1.name = "Ana Sahne (Masaüstü)";
 
@@ -1587,10 +1541,8 @@ void MainWindow::populateDefaultSetup() {
     screenSrc.screenIndex = 0;
     screenSrc.rect = QRectF(0, 0, m_settings.canvasWidth, m_settings.canvasHeight);
 
-    // En üstteki kaynak index 0'da
     s1.sources = {clockSrc, titleSrc, camSrc, screenSrc};
 
-    // Sahne 2: Yayın Başlıyor
     Scene s2;
     s2.name = "Yayın Başlıyor";
     SourceItem banner;
@@ -1611,7 +1563,6 @@ void MainWindow::populateDefaultSetup() {
     bg.rect = QRectF(0, 0, m_settings.canvasWidth, m_settings.canvasHeight);
     s2.sources = {banner, bg};
 
-    // Sahne 3: Mola / Sohbet
     Scene s3;
     s3.name = "Mola / Sohbet";
     SourceItem brkText;
@@ -1636,7 +1587,6 @@ void MainWindow::populateDefaultSetup() {
     m_previewSceneIdx = 0;
     m_programSceneIdx = 0;
 
-    // Varsayılan Ses Kanalları
     m_audioChannels = {
         {"Masaüstü Sesi", 85, false, false, false, 0, 0, 0, 0},
         {"Mikrofon / Aux", 95, false, true, true, 0, 0, 0, 0},
@@ -1687,7 +1637,6 @@ void MainWindow::rebuildAudioMixer() {
     }
     m_mixerStrips.clear();
 
-    // Alt boşluk öğelerini temizle
     while (QLayoutItem *li = m_mixerLayout->takeAt(0)) {
         delete li;
     }
@@ -1723,15 +1672,12 @@ void MainWindow::bindCanvasesToScenes() {
     }
 }
 
-// ============================================================================
-// ANA RENDER, EKRAN YAKALAMA, SES METRESİ VE FFMPEG DÖNGÜSÜ
-// ============================================================================
 
 void MainWindow::onFrameTick() {
     QElapsedTimer tickTimer;
     tickTimer.start();
 
-    // Yalnızca aktif sahnelerde görünür Ekran Yakalama varsa monitör görüntüsü al (CPU optimizasyonu)
+   
     const auto screens = QGuiApplication::screens();
     QVector<bool> neededScreens(screens.size(), false);
 
@@ -1759,7 +1705,6 @@ void MainWindow::onFrameTick() {
         m_programCanvas->setScreenFrames(frames);
     }
 
-    // Aktif Kayıt veya Yayın varsa Program sahnesini tek seferde kompozitleyip FFmpeg'e borula
     bool needProgramOutput = (m_isRecording && !m_isRecordPaused) || m_isStreaming;
     if (needProgramOutput && m_programSceneIdx >= 0 && m_programSceneIdx < m_scenes.size()) {
         QImage outFrame = CanvasWidget::renderSceneToImage(
@@ -1773,7 +1718,6 @@ void MainWindow::onFrameTick() {
         }
     }
 
-    // Ses karıştırıcısı VU metre animasyonu (doğal sinyal tepkisi + peak hold düşüşü)
     auto *rng = QRandomGenerator::global();
     for (int i = 0; i < m_audioChannels.size() && i < m_mixerStrips.size(); ++i) {
         auto &ch = m_audioChannels[i];
@@ -1797,7 +1741,6 @@ void MainWindow::onFrameTick() {
         m_mixerStrips[i]->updateMeter(ch.levelL, ch.levelR, ch.peakL, ch.peakR, ch.muted);
     }
 
-    // Performans ölçümü
     m_lastRenderMs = tickTimer.nsecsElapsed() / 1e6;
     m_frameCounter++;
     if (m_fpsClock.elapsed() >= 1000) {
@@ -1828,17 +1771,13 @@ void MainWindow::onStatusTimerTick() {
                                    .arg(m_settings.fps));
 }
 
-// ============================================================================
-// SAHNE İŞLEMLERİ
-// ============================================================================
 
 void MainWindow::onSceneSelected(int row) {
     if (row < 0 || row >= m_scenes.size()) return;
     int oldProgram = m_programSceneIdx;
     m_previewSceneIdx = row;
     m_selectedSourceIdx = -1;
-
-    // Stüdyo modu kapalıysa seçilen sahne doğrudan canlı (Program) olur ve geçiş oynatılır
+    
     if (!m_studioMode) {
         if (oldProgram != row && oldProgram >= 0 && oldProgram < m_scenes.size()) {
             QImage prevImg = CanvasWidget::renderSceneToImage(
@@ -1929,9 +1868,6 @@ void MainWindow::onMoveSceneDown() {
     bindCanvasesToScenes();
 }
 
-// ============================================================================
-// KAYNAK İŞLEMLERİ
-// ============================================================================
 
 void MainWindow::onSourceSelectedFromList(int row) {
     m_selectedSourceIdx = row;
@@ -1995,7 +1931,6 @@ void MainWindow::addSourceOfType(SourceType type) {
         break;
     }
 
-    // Yeni kaynak en üste (index 0) eklenir
     sources.prepend(item);
     m_selectedSourceIdx = 0;
     refreshSourceList();
@@ -2101,9 +2036,6 @@ void MainWindow::onCanvasContextAction(const QString &action, int index) {
     else if (action == "delete")     onRemoveSource();
 }
 
-// ============================================================================
-// STÜDYO MODU VE SAHNE GEÇİŞLERİ
-// ============================================================================
 
 void MainWindow::onToggleStudioMode(bool checked) {
     m_studioMode = checked;
@@ -2138,9 +2070,6 @@ void MainWindow::onTriggerTransition() {
     appendLog("INFO", "Programa geçiş yapıldı: " + m_scenes[m_programSceneIdx].name);
 }
 
-// ============================================================================
-// FFMPEG KAYIT VE RTMP YAYIN MOTORU
-// ============================================================================
 
 void MainWindow::startFfmpegProcess(QProcess *&proc, const QStringList &args, const QString &tag) {
     stopFfmpegProcess(proc, tag);
@@ -2171,7 +2100,7 @@ void MainWindow::startFfmpegProcess(QProcess *&proc, const QStringList &args, co
 void MainWindow::stopFfmpegProcess(QProcess *&proc, const QString &tag) {
     if (!proc) return;
     if (proc->state() != QProcess::NotRunning) {
-        proc->closeWriteChannel(); // MP4/MKV dosya başlığının bozulmadan kapanmasını sağlar
+        proc->closeWriteChannel(); 
         if (!proc->waitForFinished(3500)) {
             proc->terminate();
             if (!proc->waitForFinished(1500)) proc->kill();
@@ -2185,7 +2114,6 @@ void MainWindow::stopFfmpegProcess(QProcess *&proc, const QString &tag) {
 void MainWindow::pipeFrameToProcess(QProcess *proc, const QImage &frame) {
     if (!proc || proc->state() != QProcess::Running) return;
 
-    // Backpressure koruması: FFmpeg yetişemiyorsa RAM şişmesini önlemek için kareyi atla
     const qint64 maxBuffer = static_cast<qint64>(frame.sizeInBytes()) * 4;
     if (proc->bytesToWrite() > maxBuffer) {
         m_droppedFrames++;
@@ -2314,9 +2242,6 @@ void MainWindow::onOpenSettings() {
     }
 }
 
-// ============================================================================
-// SES İŞLEMLERİ
-// ============================================================================
 
 void MainWindow::onAudioVolumeChanged(int index, int volume) {
     if (index < 0 || index >= m_audioChannels.size()) return;
@@ -2364,10 +2289,6 @@ void MainWindow::onAddAudioChannel() {
     m_audioChannels.push_back({name.trimmed(), 80, false, false, false, 0, 0, 0, 0});
     rebuildAudioMixer();
 }
-
-// ============================================================================
-// JSON KAYDETME / YÜKLEME VE YARDIMCILAR
-// ============================================================================
 
 QString MainWindow::defaultConfigPath() const {
     QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
